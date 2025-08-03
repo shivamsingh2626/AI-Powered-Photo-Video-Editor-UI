@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TuneLens - AI Photo Editor with Music</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6e45e2;
+            --secondary: #88d3ce;
+            --dark: #1a1a2e;
+            --darker: #16213e;
+            --light: #f1f1f1;
+            --accent: #ff7e5f;
+            --text: #e6e6e6;
+            --text-secondary: #b8b8b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 25% 25%, rgba(110, 69, 226, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255, 126, 95, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: rgba(26, 26, 46, 0.8);
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(110, 69, 226, 0.3);
+            text-align: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 30px;
+        }
+
+        .logo i {
+            color: var(--accent);
+        }
+
+        .login-form .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(110, 69, 226, 0.3);
+            background: rgba(26, 26, 46, 0.5);
+            color: var(--text);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(110, 69, 226, 0.3);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(110, 69, 226, 0.4);
+        }
+
+        .social-login {
+            margin: 25px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .social-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(136, 211, 206, 0.1);
+            color: var(--text);
+            border: 1px solid rgba(136, 211, 206, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .social-btn:hover {
+            background: rgba(136, 211, 206, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: var(--text-secondary);
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(136, 211, 206, 0.3);
+        }
+
+        .divider span {
+            padding: 0 15px;
+        }
+
+        .signup-link {
+            margin-top: 20px;
+            color: var(--text-secondary);
+        }
+
+        .signup-link a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Editor Page Styles */
+        .editor-container {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: rgba(26, 26, 46, 0.7);
+            border-radius: 10px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .editor-area {
+            flex: 1;
+            background: rgba(26, 26, 46, 0.7);
+            border-radius: 10px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(110, 69, 226, 0.1);
+        }
+
+        .upload-area i {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .upload-area p {
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .upload-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            background: var(--accent);
+        }
+
+        .ai-analysis {
+            margin-top: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--accent);
+        }
+
+        .mood-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .mood-tag {
+            background: rgba(136, 211, 206, 0.2);
+            color: var(--secondary);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .music-suggestions {
+            margin-top: 20px;
+        }
+
+        .music-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .music-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .music-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .music-item.playing {
+            background: rgba(110, 69, 226, 0.3);
+            border-left: 3px solid var(--accent);
+        }
+
+        .music-item img {
+            width: 40px;
+            height: 40px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .music-info {
+            flex: 1;
+        }
+
+        .music-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .music-artist {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .music-duration {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .play-btn {
+            color: var(--accent);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .music-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .progress-container {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 2px;
+            width: 0%;
+        }
+
+        .current-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .preview-container {
+            width: 100%;
+            height: 400px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .preview-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .placeholder-text {
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 20px;
+        }
+
+        .editor-tools {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tool-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .tool-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .tool-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tool-btn:hover {
+            background: var(--primary);
+        }
+
+        .tool-btn.active {
+            background: var(--primary);
+        }
+
+        .slider-container {
+            margin-top: 15px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            border-radius: 5px;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 5px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .primary-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .secondary-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+        }
+
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .ai-features {
+            margin-top: 20px;
+        }
+
+        .ai-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            background: rgba(110, 69, 226, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ai-feature:hover {
+            background: rgba(110, 69, 226, 0.2);
+        }
+
+        .ai-feature i {
+            color: var(--primary);
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Responsive design */
+        @media (max-width: 992px) {
+            .main-content {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+            }
+        }
+
+        /* Animation */
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        .loading {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+
+    <!-- Login Page -->
+    <div class="login-container" id="login-container">
+        <div class="login-box" id="login-box">
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <span>TuneLens</span>
+            </div>
+            <form class="login-form">
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                <button type="button" class="login-btn" id="login-submit-btn">Login</button>
+                <div class="divider">
+                    <span>or</span>
+                </div>
+                <div class="social-login">
+                    <button type="button" class="social-btn">
+                        <i class="fab fa-google"></i>
+                    </button>
+                    <button type="button" class="social-btn">
+                        <i class="fab fa-facebook-f"></i>
+                    </button>
+                    <button type="button" class="social-btn">
+                        <i class="fab fa-apple"></i>
+                    </button>
+                </div>
+                <div class="signup-link">
+                    Don't have an account? <a href="#" id="signup-link">Sign up</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Editor Page -->
+    <div class="editor-container" id="editor-container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <span>TuneLens</span>
+            </div>
+            <div class="user-profile">
+                <div class="user-avatar">JD</div>
+                <span>John Doe</span>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="upload-area" id="upload-area">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Upload Media</h3>
+                    <p>Drag & drop photos or videos here, or click to browse</p>
+                    <button class="upload-btn" id="upload-btn">Select File</button>
+                    <input type="file" id="file-input" accept="image/*" style="display: none;">
+                </div>
+
+                <div class="ai-analysis">
+                    <div class="section-title">
+                        <i class="fas fa-brain"></i>
+                        <span>AI Analysis</span>
+                    </div>
+                    <div id="analysis-results">
+                        <div class="placeholder-text">Upload media to see AI analysis</div>
+                    </div>
+                </div>
+
+                <div class="music-suggestions">
+                    <div class="section-title">
+                        <i class="fas fa-music"></i>
+                        <span>Music Suggestions</span>
+                    </div>
+                    <div class="music-controls" id="music-controls" style="display: none;">
+                        <button class="play-btn" id="play-pause-btn"><i class="fas fa-pause"></i></button>
+                        <div class="progress-container" id="progress-container">
+                            <div class="progress-bar" id="progress-bar"></div>
+                        </div>
+                        <div class="current-time" id="current-time">0:00</div>
+                    </div>
+                    <div class="music-list" id="music-list">
+                        <div class="placeholder-text">AI will suggest music based on your media</div>
+                    </div>
+                </div>
+
+                <div class="ai-features">
+                    <div class="section-title">
+                        <i class="fas fa-robot"></i>
+                        <span>AI Features</span>
+                    </div>
+                    <div class="ai-feature" id="auto-enhance">
+                        <i class="fas fa-magic"></i>
+                        <span>Auto Enhance</span>
+                    </div>
+                    <div class="ai-feature" id="caption-generator">
+                        <i class="fas fa-comment-alt"></i>
+                        <span>Generate Caption</span>
+                    </div>
+                    <div class="ai-feature" id="remove-background">
+                        <i class="fas fa-cut"></i>
+                        <span>Remove Background</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="editor-area">
+                <div class="preview-container" id="photo-preview">
+                    <div class="placeholder-text">Your edited photo will appear here</div>
+                </div>
+
+                <div class="editor-tools">
+                    <div class="tool-section">
+                        <div class="section-title">
+                            <i class="fas fa-sliders-h"></i>
+                            <span>Basic Adjustments</span>
+                        </div>
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Brightness</span>
+                                <span id="brightness-value">100%</span>
+                            </div>
+                            <input type="range" min="0" max="200" value="100" class="slider" id="brightness-slider">
+                        </div>
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Contrast</span>
+                                <span id="contrast-value">100%</span>
+                            </div>
+                            <input type="range" min="0" max="200" value="100" class="slider" id="contrast-slider">
+                        </div>
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Saturation</span>
+                                <span id="saturation-value">100%</span>
+                            </div>
+                            <input type="range" min="0" max="200" value="100" class="slider" id="saturation-slider">
+                        </div>
+                    </div>
+
+                    <div class="tool-section">
+                        <div class="section-title">
+                            <i class="fas fa-paint-brush"></i>
+                            <span>Filters & Effects</span>
+                        </div>
+                        <div class="tool-options" id="filter-options">
+                            <button class="tool-btn" data-filter="none">None</button>
+                            <button class="tool-btn" data-filter="vintage">Vintage</button>
+                            <button class="tool-btn" data-filter="blackWhite">B&W</button>
+                            <button class="tool-btn" data-filter="sepia">Sepia</button>
+                            <button class="tool-btn" data-filter="cool">Cool</button>
+                            <button class="tool-btn" data-filter="warm">Warm</button>
+                            <button class="tool-btn" data-filter="dramatic">Dramatic</button>
+                        </div>
+                    </div>
+
+                    <div class="tool-section">
+                        <div class="section-title">
+                            <i class="fas fa-sticky-note"></i>
+                            <span>Overlays</span>
+                        </div>
+                        <div class="tool-options">
+                            <button class="tool-btn" id="add-text-btn"><i class="fas fa-font"></i> Text</button>
+                            <button class="tool-btn" id="add-sticker-btn"><i class="fas fa-sticky-note"></i> Sticker</button>
+                            <button class="tool-btn" id="add-frame-btn"><i class="fas fa-square"></i> Frame</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn secondary-btn" id="reset-btn">
+                        <i class="fas fa-undo"></i> Reset
+                    </button>
+                    <button class="action-btn primary-btn" id="download-photo-btn">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button class="action-btn primary-btn" id="share-photo-btn">
+                        <i class="fas fa-share-alt"></i> Share
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const loginContainer = document.getElementById('login-container');
+            const loginBox = document.getElementById('login-box');
+            const editorContainer = document.getElementById('editor-container');
+            const loginSubmitBtn = document.getElementById('login-submit-btn');
+            const signupLink = document.getElementById('signup-link');
+            
+            const uploadArea = document.getElementById('upload-area');
+            const uploadBtn = document.getElementById('upload-btn');
+            const fileInput = document.getElementById('file-input');
+            const photoPreview = document.getElementById('photo-preview');
+            const analysisResults = document.getElementById('analysis-results');
+            const musicList = document.getElementById('music-list');
+            
+            // Music player elements
+            const musicControls = document.getElementById('music-controls');
+            const playPauseBtn = document.getElementById('play-pause-btn');
+            const progressContainer = document.getElementById('progress-container');
+            const progressBar = document.getElementById('progress-bar');
+            const currentTimeEl = document.getElementById('current-time');
+            
+            // Audio context for music playback
+            let audioContext;
+            let audioBuffer;
+            let audioSource;
+            let isPlaying = false;
+            let startTime = 0;
+            let pauseTime = 0;
+            let currentSongId = null;
+            
+            // Sample music data with audio URLs (simulated)
+            const sampleMusic = [
+                {
+                    id: 1,
+                    title: "Happy Days",
+                    artist: "Sunshine Collective",
+                    duration: "3:45",
+                    mood: "happy",
+                    cover: "https://i.scdn.co/image/ab67616d00001e02ff9ca10b55ce82ae553c8228",
+                    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+                },
+                {
+                    id: 2,
+                    title: "Melancholy",
+                    artist: "Deep Thoughts",
+                    duration: "4:12",
+                    mood: "sad",
+                    cover: "https://i.scdn.co/image/ab67616d00001e0295c5b0589a8d5b04f3a0e4b2",
+                    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+                },
+                {
+                    id: 3,
+                    title: "Romantic Sunset",
+                    artist: "Love Symphony",
+                    duration: "3:22",
+                    mood: "romantic",
+                    cover: "https://i.scdn.co/image/ab67616d00001e02d8cc28e4c5a3a1e2b3a4e5f6",
+                    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+                },
+                {
+                    id: 4,
+                    title: "Adventure Awaits",
+                    artist: "Epic Trails",
+                    duration: "5:18",
+                    mood: "adventurous",
+                    cover: "https://i.scdn.co/image/ab67616d00001e02e1a5e5f5a5a5a5a5a5a5a5a5",
+                    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"
+                },
+                {
+                    id: 5,
+                    title: "Cinematic Dreams",
+                    artist: "Orchestral Waves",
+                    duration: "6:07",
+                    mood: "cinematic",
+                    cover: "https://i.scdn.co/image/ab67616d00001e02b3b4b5b6b7b8b9b0b1b2b3b4",
+                    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"
+                }
+            ];
+
+            // Login functionality
+            loginSubmitBtn.addEventListener('click', function() {
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                if (email && password) {
+                    // Simulate login process
+                    loginBox.classList.add('hidden');
+                    setTimeout(() => {
+                        loginContainer.style.display = 'none';
+                        editorContainer.style.display = 'block';
+                    }, 500);
+                } else {
+                    alert('Please enter both email and password');
+                }
+            });
+
+            signupLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Sign up functionality would be implemented here');
+            });
+
+            // File upload handling
+            uploadArea.addEventListener('click', () => fileInput.click());
+            uploadBtn.addEventListener('click', () => fileInput.click());
+
+            fileInput.addEventListener('change', handleFileUpload);
+
+            function handleFileUpload(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                // Clear previous content
+                photoPreview.innerHTML = '';
+                
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                photoPreview.appendChild(img);
+
+                // Simulate AI analysis
+                simulateAiAnalysis(file);
+            }
+
+            function simulateAiAnalysis(file) {
+                // Show loading state
+                analysisResults.innerHTML = `
+                    <div class="mood-indicator loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Analyzing media...</span>
+                    </div>
+                `;
+
+                musicList.innerHTML = `
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Finding music recommendations...</span>
+                    </div>
+                `;
+
+                // Simulate API delay
+                setTimeout(() => {
+                    // This would be replaced with actual AI analysis in a real app
+                    const moods = ['happy', 'romantic', 'adventurous', 'calm', 'energetic'];
+                    const randomMood = moods[Math.floor(Math.random() * moods.length)];
+                    const objects = ['people', 'nature', 'city', 'animals', 'food'];
+                    const randomObject = objects[Math.floor(Math.random() * objects.length)];
+                    const colors = ['warm', 'cool', 'vibrant', 'pastel', 'monochrome'];
+                    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+                    // Update analysis results
+                    analysisResults.innerHTML = `
+                        <div class="mood-indicator">
+                            <span>Mood:</span>
+                            <span class="mood-tag">${randomMood}</span>
+                        </div>
+                        <div class="mood-indicator">
+                            <span>Content:</span>
+                            <span class="mood-tag">${randomObject}</span>
+                        </div>
+                        <div class="mood-indicator">
+                            <span>Color Palette:</span>
+                            <span class="mood-tag">${randomColor}</span>
+                        </div>
+                    `;
+
+                    // Filter music based on mood
+                    const filteredMusic = sampleMusic.filter(song => 
+                        song.mood === randomMood || Math.random() > 0.7
+                    );
+
+                    // Update music suggestions
+                    if (filteredMusic.length > 0) {
+                        musicList.innerHTML = '';
+                        filteredMusic.forEach(song => {
+                            const musicItem = document.createElement('div');
+                            musicItem.className = 'music-item';
+                            musicItem.setAttribute('data-song-id', song.id);
+                            musicItem.innerHTML = `
+                                <img src="${song.cover}" alt="${song.title}">
+                                <div class="music-info">
+                                    <div class="music-title">${song.title}</div>
+                                    <div class="music-artist">${song.artist}</div>
+                                </div>
+                                <div class="music-duration">${song.duration}</div>
+                                <button class="play-btn" data-song-id="${song.id}"><i class="fas fa-play"></i></button>
+                            `;
+                            musicList.appendChild(musicItem);
+                            
+                            // Add click event to play song
+                            musicItem.querySelector('.play-btn').addEventListener('click', function(e) {
+                                e.stopPropagation();
+                                const songId = parseInt(this.getAttribute('data-song-id'));
+                                playSong(songId);
+                            });
+                        });
+                        
+                        // Show music controls
+                        musicControls.style.display = 'flex';
+                    } else {
+                        musicList.innerHTML = '<div class="placeholder-text">No music found for this mood</div>';
+                        musicControls.style.display = 'none';
+                    }
+                }, 2000);
+            }
+
+            // Music player functions
+            async function playSong(songId) {
+                const song = sampleMusic.find(s => s.id === songId);
+                if (!song) return;
+                
+                // Initialize audio context if not already done
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                // Stop current playback if any
+                if (audioSource) {
+                    audioSource.stop();
+                }
+                
+                // Highlight the playing song
+                document.querySelectorAll('.music-item').forEach(item => {
+                    item.classList.remove('playing');
+                    if (parseInt(item.getAttribute('data-song-id')) === songId) {
+                        item.classList.add('playing');
+                    }
+                });
+                
+                // Update play/pause button
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                isPlaying = true;
+                currentSongId = songId;
+                
+                try {
+                    // In a real app, we would fetch the actual song from the URL
+                    // For demo purposes, we'll simulate this with a timeout
+                    
+                    // Show loading state
+                    progressBar.style.width = '0%';
+                    currentTimeEl.textContent = '0:00';
+                    
+                    // Simulate loading the audio
+                    setTimeout(() => {
+                        startTime = audioContext.currentTime;
+                        updateProgressBar();
+                    }, 500);
+                    
+                } catch (error) {
+                    console.error('Error playing song:', error);
+                    alert('Error playing song. Please try another one.');
+                }
+            }
+            
+            function togglePlayPause() {
+                if (!currentSongId) return;
+                
+                if (isPlaying) {
+                    // Pause playback
+                    pauseTime = audioContext.currentTime - startTime;
+                    if (audioSource) {
+                        audioSource.stop();
+                    }
+                    playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                    isPlaying = false;
+                } else {
+                    // Resume playback
+                    playSong(currentSongId);
+                }
+            }
+            
+            function updateProgressBar() {
+                if (!isPlaying) return;
+                
+                const currentTime = audioContext.currentTime - startTime;
+                const song = sampleMusic.find(s => s.id === currentSongId);
+                const duration = parseFloat(song.duration.split(':')[0]) * 60 + parseFloat(song.duration.split(':')[1]);
+                
+                // Update progress bar
+                const progressPercent = (currentTime / duration) * 100;
+                progressBar.style.width = `${Math.min(progressPercent, 100)}%`;
+                
+                // Update current time display
+                const minutes = Math.floor(currentTime / 60);
+                const seconds = Math.floor(currentTime % 60).toString().padStart(2, '0');
+                currentTimeEl.textContent = `${minutes}:${seconds}`;
+                
+                // Continue updating if not finished
+                if (progressPercent < 100) {
+                    requestAnimationFrame(updateProgressBar);
+                } else {
+                    // Song finished
+                    isPlaying = false;
+                    playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                    document.querySelectorAll('.music-item').forEach(item => {
+                        item.classList.remove('playing');
+                    });
+                }
+            }
+            
+            // Event listeners for music controls
+            playPauseBtn.addEventListener('click', togglePlayPause);
+            
+            progressContainer.addEventListener('click', function(e) {
+                if (!currentSongId || !isPlaying) return;
+                
+                const song = sampleMusic.find(s => s.id === currentSongId);
+                const duration = parseFloat(song.duration.split(':')[0]) * 60 + parseFloat(song.duration.split(':')[1]);
+                const clickPosition = e.offsetX / this.offsetWidth;
+                const seekTime = clickPosition * duration;
+                
+                // Update playback position
+                startTime = audioContext.currentTime - seekTime;
+                updateProgressBar();
+            });
+
+            // Basic photo editing controls
+            const brightnessSlider = document.getElementById('brightness-slider');
+            const contrastSlider = document.getElementById('contrast-slider');
+            const saturationSlider = document.getElementById('saturation-slider');
+            const brightnessValue = document.getElementById('brightness-value');
+            const contrastValue = document.getElementById('contrast-value');
+            const saturationValue = document.getElementById('saturation-value');
+
+            brightnessSlider.addEventListener('input', function() {
+                brightnessValue.textContent = this.value + '%';
+                applyPhotoEdit();
+            });
+
+            contrastSlider.addEventListener('input', function() {
+                contrastValue.textContent = this.value + '%';
+                applyPhotoEdit();
+            });
+
+            saturationSlider.addEventListener('input', function() {
+                saturationValue.textContent = this.value + '%';
+                applyPhotoEdit();
+            });
+
+            // Filter buttons
+            const filterButtons = document.querySelectorAll('#filter-options .tool-btn');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    applyPhotoEdit();
+                });
+            });
+
+            function applyPhotoEdit() {
+                const img = photoPreview.querySelector('img');
+                if (!img) return;
+
+                const brightness = brightnessSlider.value;
+                const contrast = contrastSlider.value;
+                const saturation = saturationSlider.value;
+                const activeFilter = document.querySelector('#filter-options .tool-btn.active').getAttribute('data-filter');
+
+                let filterStyle = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
+                
+                // Apply selected filter
+                switch(activeFilter) {
+                    case 'vintage':
+                        filterStyle += ' sepia(50%) hue-rotate(-10deg)';
+                        break;
+                    case 'blackWhite':
+                        filterStyle += ' grayscale(100%)';
+                        break;
+                    case 'sepia':
+                        filterStyle += ' sepia(100%)';
+                        break;
+                    case 'cool':
+                        filterStyle += ' brightness(110%) contrast(110%) hue-rotate(180deg) saturate(80%)';
+                        break;
+                    case 'warm':
+                        filterStyle += ' brightness(110%) contrast(110%) hue-rotate(-20deg) saturate(120%)';
+                        break;
+                    case 'dramatic':
+                        filterStyle += ' contrast(130%) brightness(90%)';
+                        break;
+                }
+
+                img.style.filter = filterStyle;
+            }
+
+            // Reset button
+            document.getElementById('reset-btn').addEventListener('click', function() {
+                brightnessSlider.value = 100;
+                contrastSlider.value = 100;
+                saturationSlider.value = 100;
+                brightnessValue.textContent = '100%';
+                contrastValue.textContent = '100%';
+                saturationValue.textContent = '100%';
+                
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                document.querySelector('#filter-options .tool-btn[data-filter="none"]').classList.add('active');
+                
+                const img = photoPreview.querySelector('img');
+                if (img) img.style.filter = 'none';
+            });
+
+            // AI Features
+            document.getElementById('auto-enhance').addEventListener('click', function() {
+                if (!photoPreview.querySelector('img')) {
+                    alert('Please upload an image first');
+                    return;
+                }
+
+                // Simulate auto-enhance
+                brightnessSlider.value = 110;
+                contrastSlider.value = 110;
+                saturationSlider.value = 120;
+                brightnessValue.textContent = '110%';
+                contrastValue.textContent = '110%';
+                saturationValue.textContent = '120%';
+                
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                document.querySelector('#filter-options .tool-btn[data-filter="warm"]').classList.add('active');
+                
+                applyPhotoEdit();
+            });
+
+            document.getElementById('caption-generator').addEventListener('click', function() {
+                const captions = [
+                    "Living my best life! ✨",
+                    "Memories to cherish forever 💖",
+                    "Adventure is out there! 🌍",
+                    "Pure happiness in one frame 😊",
+                    "Sunshine and good vibes ☀️"
+                ];
+                const randomCaption = captions[Math.floor(Math.random() * captions.length)];
+                alert(`Suggested caption: "${randomCaption}"`);
+            });
+
+            document.getElementById('remove-background').addEventListener('click', function() {
+                if (!photoPreview.querySelector('img')) {
+                    alert('Please upload an image first');
+                    return;
+                }
+                alert('Background removed! (This is a simulation - in a real app, this would use an AI background removal service)');
+            });
+
+            // Download button (simulated)
+            document.getElementById('download-photo-btn').addEventListener('click', function() {
+                if (!photoPreview.querySelector('img')) {
+                    alert('Please upload and edit an image first');
+                    return;
+                }
+                alert('Photo downloaded! (In a real app, this would actually download the edited image)');
+            });
+        });
+    </script>
+</body>
+</html>
